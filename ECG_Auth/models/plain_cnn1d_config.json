@@ -1,0 +1,60 @@
+{
+  "model_name": "Plain CNN1D",
+  "full_model_file": "plain_cnn1d.keras",
+  "embedding_model_file": "plain_cnn1d_embedding.keras",
+  "input_length": 400,
+  "input_channels": 1,
+  "input_shape": [
+    400,
+    1
+  ],
+  "embedding_layer": "embedding_256",
+  "embedding_dim": 256,
+  "sampling_rate": 500,
+  "segment_mode": "rr_segment",
+  "normalization": "z_score",
+  "embedding_postprocess": "l2_normalize_in_inference_service",
+  "threshold": 0.85,
+  "threshold_source": "initial heuristic; run scripts/calibrate_threshold.py to update from local ECG distributions",
+  "quality_policy": {
+    "registration": {
+      "min_sample_count": 14000,
+      "min_duration_seconds": 28.0,
+      "min_completeness": 0.933,
+      "max_missing_sample_estimate": 1000,
+      "max_lead_off_count": 20,
+      "max_invalid_sample_count": 100
+    },
+    "verification": {
+      "min_sample_count": 12500,
+      "min_duration_seconds": 25.0,
+      "min_completeness": 0.8
+    },
+    "stable": {
+      "min_sample_count": 14500,
+      "min_duration_seconds": 29.0,
+      "min_completeness": 0.965,
+      "max_missing_sample_estimate": 500,
+      "max_lead_off_count": 5,
+      "max_invalid_sample_count": 30
+    },
+    "tail": {
+      "check_seconds": 5,
+      "low_variability_ratio": 0.15,
+      "hard_flat_ratio": 0.05,
+      "hard_flat_std": 0.005
+    }
+  },
+  "segmentation_policy": {
+    "min_r_peak_count": 8,
+    "min_segment_count": 6,
+    "max_segment_count": 40,
+    "r_peak_min_distance_seconds": 0.35,
+    "segment_window_seconds": 0.8
+  },
+  "similarity_policy": {
+    "top_match_ratio": 0.3,
+    "row_best_ratio": 0.5,
+    "col_best_ratio": 0.5
+  }
+}
