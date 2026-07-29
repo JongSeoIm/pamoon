@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 680" role="img" aria-labelledby="title desc">
+  <title id="title">ECG 개인식별 시스템 아키텍처</title>
+  <desc id="desc">Galaxy Watch에서 측정한 ECG를 Flask 서버로 전송하고, 신호 품질 검사와 Plain CNN1D 임베딩 및 유사도 인증을 거쳐 SQLite와 웹 대시보드로 연결하는 구조를 보여준다.</desc>
+  <style>
+    :root {
+      --fg: #1f2328;
+      --muted: #59636e;
+      --border: #d0d7de;
+      --client-fill: #ddf4ff;
+      --client-stroke: #0969da;
+      --api-fill: #fff8c5;
+      --api-stroke: #9a6700;
+      --ai-fill: #dafbe1;
+      --ai-stroke: #1a7f37;
+      --storage-fill: #fbefff;
+      --storage-stroke: #8250df;
+      --pipeline-fill: #f6f8fa;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --fg: #f0f6fc;
+        --muted: #9198a1;
+        --border: #3d444d;
+        --client-fill: #0c2d4f;
+        --client-stroke: #58a6ff;
+        --api-fill: #352b08;
+        --api-stroke: #d29922;
+        --ai-fill: #12261e;
+        --ai-stroke: #3fb950;
+        --storage-fill: #271052;
+        --storage-stroke: #a371f7;
+        --pipeline-fill: #151b23;
+      }
+    }
+
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .node { stroke-width: 1.25; }
+    .client-node { fill: var(--client-fill); stroke: var(--client-stroke); }
+    .api-node { fill: var(--api-fill); stroke: var(--api-stroke); }
+    .ai-node { fill: var(--ai-fill); stroke: var(--ai-stroke); }
+    .storage-node { fill: var(--storage-fill); stroke: var(--storage-stroke); }
+    .pipeline-node { fill: var(--pipeline-fill); stroke: var(--border); }
+
+    .group-boundary {
+      fill: var(--ai-fill);
+      fill-opacity: 0.28;
+      stroke: var(--ai-stroke);
+      stroke-opacity: 0.65;
+      stroke-width: 1.25;
+      stroke-dasharray: 5 6;
+    }
+
+    .connector {
+      fill: none;
+      stroke: var(--muted);
+      stroke-width: 1.6;
+      marker-end: url(#arrow);
+    }
+
+    .connector-accent {
+      fill: none;
+      stroke: var(--ai-stroke);
+      stroke-width: 1.9;
+      marker-end: url(#arrow-accent);
+    }
+
+    .node-title { fill: var(--fg); font-size: 16px; font-weight: 600; }
+    .node-detail { fill: var(--muted); font-size: 13px; font-weight: 400; }
+    .eyebrow { fill: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0.12em; }
+    .edge-label { fill: var(--muted); font-size: 11px; font-weight: 400; }
+    .step-number { fill: var(--pipeline-fill); stroke: var(--ai-stroke); stroke-width: 1.4; }
+    .step-number-text { fill: var(--fg); font-size: 11px; font-weight: 600; }
+    .icon-stroke {
+      fill: none;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .icon-client { stroke: var(--client-stroke); }
+    .icon-api { stroke: var(--api-stroke); }
+    .icon-ai { stroke: var(--ai-stroke); }
+    .icon-storage { stroke: var(--storage-stroke); }
+  </style>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="var(--muted)"/>
+    </marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="var(--ai-stroke)"/>
+    </marker>
+  </defs>
+
+  <text class="eyebrow" x="42" y="34">SYSTEM ARCHITECTURE</text>
+
+  <rect class="node client-node" x="40" y="88" width="215" height="176" rx="18"/>
+  <g class="icon-client" transform="translate(64 112)">
+    <rect class="icon-stroke" x="4" y="0" width="26" height="32" rx="8"/>
+    <path class="icon-stroke" d="M12 7h10M12 25h10M17 32v5"/>
+  </g>
+  <text class="eyebrow" x="112" y="120">WEARABLE</text>
+  <text class="node-title" x="64" y="165">Galaxy Watch</text>
+  <text class="node-detail" x="64" y="194">Lead I ECG 측정</text>
+  <text class="node-detail" x="64" y="219">500 Hz · 30초 파형</text>
+  <text class="node-detail" x="64" y="244">JSON 생성 및 전송</text>
+
+  <rect class="node api-node" x="330" y="88" width="230" height="176" rx="18"/>
+  <g class="icon-api" transform="translate(354 112)">
+    <rect class="icon-stroke" x="0" y="0" width="31" height="27" rx="4"/>
+    <path class="icon-stroke" d="M7 8h17M7 14h17M7 20h10"/>
+  </g>
+  <text class="eyebrow" x="401" y="120">SERVICE</text>
+  <text class="node-title" x="354" y="165">Flask API</text>
+  <text class="node-detail" x="354" y="194">ECG 수신 · 사용자 관리</text>
+  <text class="node-detail" x="354" y="219">등록 · 인증 오케스트레이션</text>
+  <text class="node-detail" x="354" y="244">결과 조합 · PDF 리포트</text>
+
+  <rect class="group-boundary" x="635" y="52" width="403" height="248" rx="22"/>
+  <g class="icon-ai" transform="translate(661 75)">
+    <circle class="icon-stroke" cx="7" cy="13" r="4"/>
+    <circle class="icon-stroke" cx="24" cy="5" r="4"/>
+    <circle class="icon-stroke" cx="29" cy="23" r="4"/>
+    <path class="icon-stroke" d="M10.5 11 20.5 6.5M10.5 15l15 6M25 9l2.5 10"/>
+  </g>
+  <text class="eyebrow" x="706" y="84">ECG AUTH ENGINE</text>
+  <rect class="node ai-node" x="660" y="109" width="353" height="50" rx="13"/>
+  <text class="node-title" x="681" y="140">신호 품질 검사 · Beat Segmentation</text>
+  <rect class="node ai-node" x="660" y="171" width="353" height="50" rx="13"/>
+  <text class="node-title" x="681" y="202">Plain CNN1D · 256D Embedding</text>
+  <rect class="node ai-node" x="660" y="233" width="353" height="45" rx="13"/>
+  <text class="node-title" x="681" y="262">Cosine Similarity · Threshold 인증</text>
+
+  <rect class="node storage-node" x="335" y="340" width="210" height="108" rx="18"/>
+  <g class="icon-storage" transform="translate(360 364)">
+    <ellipse class="icon-stroke" cx="16" cy="5" rx="16" ry="5"/>
+    <path class="icon-stroke" d="M0 5v20c0 2.8 7.2 5 16 5s16-2.2 16-5V5M0 15c0 2.8 7.2 5 16 5s16-2.2 16-5"/>
+  </g>
+  <text class="eyebrow" x="407" y="370">STORAGE</text>
+  <text class="node-title" x="360" y="411">SQLite</text>
+  <text class="node-detail" x="360" y="435">사용자 · 템플릿 · 인증 기록</text>
+
+  <rect class="node client-node" x="720" y="340" width="265" height="108" rx="18"/>
+  <g class="icon-client" transform="translate(746 363)">
+    <rect class="icon-stroke" x="0" y="0" width="31" height="23" rx="3"/>
+    <path class="icon-stroke" d="M10 30h11M15.5 23v7"/>
+  </g>
+  <text class="eyebrow" x="794" y="370">PRESENTATION</text>
+  <text class="node-title" x="746" y="411">Web Dashboard</text>
+  <text class="node-detail" x="746" y="435">파형 · 품질 · 인증 결과 · PDF</text>
+
+  <path class="connector" d="M255 140h75"/>
+  <text class="edge-label" x="270" y="128">ECG JSON</text>
+  <path class="connector" d="M330 222h-75"/>
+  <text class="edge-label" x="271" y="244">측정 상태</text>
+  <path class="connector-accent" d="M560 140h75"/>
+  <text class="edge-label" x="574" y="128">등록 · 인증</text>
+  <path class="connector-accent" d="M635 238h-75"/>
+  <text class="edge-label" x="574" y="260">유사도 · 품질</text>
+  <path class="connector" d="M440 264v76"/>
+  <text class="edge-label" x="452" y="310">Read · Write</text>
+  <path class="connector" d="M560 208c70 0 75 186 160 186"/>
+  <text class="edge-label" x="610" y="364">JSON · Report</text>
+
+  <text class="eyebrow" x="42" y="510">ECG AUTHENTICATION PIPELINE</text>
+
+  <rect class="node pipeline-node" x="40" y="536" width="170" height="92" rx="16"/>
+  <circle class="step-number" cx="67" cy="561" r="13"/>
+  <text class="step-number-text" x="67" y="565" text-anchor="middle">01</text>
+  <text class="node-title" x="90" y="566">ECG 측정</text>
+  <text class="node-detail" x="64" y="597">Galaxy Watch · 500 Hz</text>
+
+  <rect class="node pipeline-node" x="247" y="536" width="170" height="92" rx="16"/>
+  <circle class="step-number" cx="274" cy="561" r="13"/>
+  <text class="step-number-text" x="274" y="565" text-anchor="middle">02</text>
+  <text class="node-title" x="297" y="566">품질 검사</text>
+  <text class="node-detail" x="271" y="597">Filter · R-peak</text>
+
+  <rect class="node pipeline-node" x="454" y="536" width="170" height="92" rx="16"/>
+  <circle class="step-number" cx="481" cy="561" r="13"/>
+  <text class="step-number-text" x="481" y="565" text-anchor="middle">03</text>
+  <text class="node-title" x="504" y="566">심박 분할</text>
+  <text class="node-detail" x="478" y="597">400-sample Beat</text>
+
+  <rect class="node pipeline-node" x="661" y="536" width="170" height="92" rx="16"/>
+  <circle class="step-number" cx="688" cy="561" r="13"/>
+  <text class="step-number-text" x="688" y="565" text-anchor="middle">04</text>
+  <text class="node-title" x="711" y="566">임베딩</text>
+  <text class="node-detail" x="685" y="597">Plain CNN1D · 256D</text>
+
+  <rect class="node pipeline-node" x="868" y="536" width="170" height="92" rx="16"/>
+  <circle class="step-number" cx="895" cy="561" r="13"/>
+  <text class="step-number-text" x="895" y="565" text-anchor="middle">05</text>
+  <text class="node-title" x="918" y="566">사용자 인증</text>
+  <text class="node-detail" x="892" y="597">Cosine Similarity</text>
+
+  <path class="connector-accent" d="M210 582h37"/>
+  <path class="connector-accent" d="M417 582h37"/>
+  <path class="connector-accent" d="M624 582h37"/>
+  <path class="connector-accent" d="M831 582h37"/>
+</svg>
