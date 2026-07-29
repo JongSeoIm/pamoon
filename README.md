@@ -4,13 +4,9 @@ Galaxy Watch에서 측정한 ECG(Electrocardiogram, 심전도)를 딥러닝 임�
 
 > 본 프로젝트는 생체인식 연구 및 시스템 구현을 위한 프로토타입이며, 의료 진단이나 치료 목적으로 사용할 수 없습니다.
 
-| 구분 | 내용 |
-| --- | --- |
-| 진행 기간 | 2026.03–2026.06 |
-| 프로젝트 형태 | 융합캡스톤디자인 · 개인 개발 |
-| 개발자 | 임종서 |
-| 핵심 기술 | Python, TensorFlow, Flask, SQLite, Java, JavaScript |
-| 입력 장치 | Samsung Galaxy Watch · Lead I ECG |
+**진행 기간** 2026.03–2026.06<br>
+**핵심 기술** Python · TensorFlow · Flask · SQLite · Java · JavaScript<br>
+**입력 장치** Samsung Galaxy Watch · Lead I ECG
 
 ## 프로젝트 소개
 
