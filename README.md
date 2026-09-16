@@ -1,75 +1,69 @@
-# ECG 기반 개인식별 및 인증 시스템
+# ECG 기반 심장 지문 생성 및 개인 식별
 
-Galaxy Watch에서 측정한 ECG(Electrocardiogram, 심전도)를 딥러닝 임베딩으로 변환하고, 등록 템플릿과의 유사도를 비교해 사용자를 식별·인증하는 Web·AI 통합 프로토타입입니다.
-
-> 본 프로젝트는 생체인식 연구 및 시스템 구현을 위한 프로토타입이며, 의료 진단이나 치료 목적으로 사용할 수 없습니다.
-
-**진행 기간** 2026.03–2026.06<br>
-**핵심 기술** Python · TensorFlow · Flask · SQLite · Java · JavaScript<br>
-**입력 장치** Samsung Galaxy Watch · Lead I ECG
-
-## 프로젝트 소개
-
-지문과 얼굴은 편리한 생체정보지만 외부에 노출되기 쉽고, 유출 이후 변경하기 어렵다는 한계가 있습니다. 이 프로젝트는 사람마다 다른 ECG 파형 특성을 **심장 지문**으로 활용하여 기존 인증 수단을 보완하는 것을 목표로 했습니다.
-
-ECG 신호의 품질을 확인하고 R-peak를 기준으로 심박을 분할한 뒤, Plain CNN1D에서 256차원 임베딩을 생성합니다. 등록된 템플릿과 현재 ECG의 cosine similarity를 비교해 인증 여부를 판단하며, 전체 과정은 Galaxy Watch 앱·Flask 서버·웹 대시보드로 연결됩니다.
-
-### 주요 기능
-
-- Galaxy Watch 기반 Lead I ECG 측정 및 JSON 전송
-- 필터링, R-peak 검출, beat segmentation을 포함한 ECG 전처리
-- Plain CNN1D 기반 256차원 ECG 임베딩 생성
-- Cosine similarity와 threshold 기반 사용자 등록·인증
-- 신호 품질, 심박수, RR 안정성 및 HRV 지표 분석
-- ECG 파형·유사도·인증 결과 웹 시각화
-- 사용자·인증 기록 SQLite 저장 및 PDF 리포트 생성
-
-## 시연 화면
-
-### 웹 인증 대시보드
+> Galaxy Watch에서 수집한 ECG를 딥러닝 임베딩으로 변환하고 등록 신호와 비교하는 Wear OS·Web·AI 통합 인증 프로토타입
 
 <p align="center">
-  <img src="docs/images/dashboard-demo.png" alt="ECG 웹 인증 대시보드 시연 화면" width="100%">
+  <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/TensorFlow-FF6F00?style=flat-square&logo=tensorflow&logoColor=white" alt="TensorFlow">
+  <img src="https://img.shields.io/badge/Flask-000000?style=flat-square&logo=flask&logoColor=white" alt="Flask">
+  <img src="https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite">
+  <img src="https://img.shields.io/badge/Java-007396?style=flat-square&logo=openjdk&logoColor=white" alt="Java">
+  <img src="https://img.shields.io/badge/Wear_OS-4285F4?style=flat-square&logo=wearos&logoColor=white" alt="Wear OS">
 </p>
 
-### Galaxy Watch ECG Collector
+> 이 저장소는 5인 팀 설계 프로젝트를 포트폴리오 목적으로 재구성한 버전입니다.<br>
+> 생체인식 연구용 프로토타입이며 의료 진단, 치료, 건강 상태 판정 또는 상용 인증을 목적으로 하지 않습니다.
 
-<p align="center">
-  <img src="docs/images/watch-collector.png" alt="Galaxy Watch ECG Collector 시연 화면" width="360">
-</p>
+- 진행 기간: 2026.03–2026.06
+- 참여 인원: 5명
 
-## 시스템 아키텍처
+## 문제와 목적
 
-<p align="center">
-  <img src="docs/architecture.svg" alt="ECG 개인식별 시스템 아키텍처 및 인증 파이프라인" width="100%">
-</p>
+지문과 얼굴 같은 외부 노출형 생체정보는 촬영이나 복제의 대상이 될 수 있고, 유출된 뒤 새 정보로 교체하기 어렵습니다. 이 프로젝트는 신체 내부에서 연속적으로 발생하는 ECG의 개인별 파형 특징을 기존 인증 수단을 보완하는 입력으로 활용하고, 다음 과정을 하나의 시스템 흐름으로 연결하는 것을 목표로 했습니다.
 
-1. Galaxy Watch에서 500Hz Lead I ECG를 측정하고 JSON으로 변환합니다.
-2. Flask API가 ECG 데이터와 사용자 요청을 수신합니다.
-3. 신호 품질 검사와 R-peak 기반 심박 분할을 수행합니다.
-4. Plain CNN1D가 각 심박을 256차원 임베딩으로 변환합니다.
-5. 등록 템플릿과 현재 ECG의 cosine similarity를 비교합니다.
-6. 인증 결과와 품질 정보를 SQLite와 웹 대시보드에 반영합니다.
+1. Galaxy Watch에서 단일 유도(Lead I) ECG를 측정합니다.
+2. 측정값과 품질 메타데이터를 JSON으로 만들어 Flask 서버로 전송합니다.
+3. 신호를 정제하고 R-peak를 기준으로 심박 구간을 분할합니다.
+4. Plain CNN1D가 각 구간을 256차원 임베딩으로 변환합니다.
+5. 등록 임베딩과 측정 임베딩의 cosine similarity를 계산해 인증 결과를 생성합니다.
+6. ECG 파형, 신호 품질과 인증 기록을 Web 화면에서 확인합니다.
 
-## 데이터셋
+ECG 유사도는 이 프로젝트가 정의한 데이터와 조건에서 계산한 생체인식 값입니다. 사람의 건강 상태나 임상적 이상 여부를 판단하지 않습니다.
 
-모델 개발에는 [PhysioNet ECG-ID Database v1.0.0](https://physionet.org/content/ecgiddb/1.0.0/)을 사용했습니다.
+## 시스템 구조
 
-| 항목 | 내용 |
-| --- | --- |
-| 피험자 수 | 90명 |
-| ECG 기록 수 | 310개 |
-| 유도 방식 | Lead I |
-| 샘플링 주파수 | 500Hz |
-| 기록 길이 | 기록당 20초 |
-| 심박 샘플 | 약 7,430개 |
-| 모델 입력 길이 | 심박당 400 samples |
+Wear OS 앱이 Samsung Health Sensor SDK로 ECG를 수집해 Flask API에 전달합니다. Backend는 신호 품질을 확인한 뒤 R-peak 중심 구간별 임베딩을 생성하고, 등록 템플릿과의 유사도를 계산합니다. 사용자와 인증 기록은 SQLite에 저장하며 Web Client는 파형, 품질 지표와 결과를 표시합니다.
 
-데이터 분할은 동일 인물의 기록이 학습·검증·테스트 세트에 중복되지 않도록 **record-aware split**을 적용했습니다. ECG 원본 데이터와 개인 측정 데이터는 저장소에 포함하지 않으며, 공식 배포처에서 라이선스 조건에 따라 별도로 내려받아야 합니다.
+| 구성 요소 | 실제 역할 | 코드 근거 |
+| --- | --- | --- |
+| Wear OS 앱 | 30초 ECG 측정, 유효 샘플 선별, JSON 저장과 서버 전송 | [`ECGMonitor/`](ECGMonitor/), [`MainActivity.java`](ECGMonitor/app/src/main/java/com/samsung/android/ecgmonitor/MainActivity.java) |
+| 학습·평가 파이프라인 | 전처리, record 단위 분할, 네 가지 모델 학습과 식별·검증 평가 | [`src/`](src/), [`pipeline.py`](src/pipeline.py) |
+| Flask API | 사용자 설정, ECG 등록·인증, 최근 결과와 인증 기록 API 제공 | [`ECG_Auth/app.py`](ECG_Auth/app.py) |
+| 추론 서비스 | R-peak 중심 분할, 임베딩 추출, 다중 심박 유사도 계산과 판정 | [`inference_service.py`](ECG_Auth/services/inference_service.py) |
+| SQLite | 사용자, 템플릿 경로와 인증 기록 저장 | [`db_service.py`](ECG_Auth/services/db_service.py) |
+| Web Client | ECG 파형, 품질·HRV 지표, 인증 결과와 PDF 리포트 표시 | [`templates/`](ECG_Auth/templates/), [`static/`](ECG_Auth/static/) |
 
-## 모델 비교 및 선정
+## 핵심 기능과 확인 가능한 결과
 
-동일한 전처리·분할 조건에서 ResNet1D, Plain CNN1D, BiLSTM, CNN-BiLSTM을 비교했습니다.
+### ECG 수집과 신호 품질 확인
+
+- Wear OS 앱은 `ECG_ON_DEMAND` 트래커에서 500 Hz ECG를 30초 동안 수집합니다.
+- 전극 접촉 상태, 유효·무효 샘플 수와 측정 완성도를 JSON에 함께 기록합니다.
+- Backend는 등록과 인증에 서로 다른 품질 기준을 적용하며 기준 미달 신호의 처리를 중단합니다.
+- 심박수, RR 간격 안정성, SDNN과 RMSSD를 분석 결과에 포함하지만 의료적 해석에는 사용하지 않습니다.
+
+### 임베딩 기반 등록과 인증
+
+- ECG-ID Database의 Lead I 신호를 필터링하고 R-peak 중심의 400 sample 입력으로 구성합니다.
+- ResNet1D, Plain CNN1D, BiLSTM과 CNN-BiLSTM을 동일 파이프라인에서 학습·평가할 수 있습니다.
+- 학습 기록과 테스트 기록이 겹치지 않도록 사람별 기록을 train·validation·test로 나누는 record 단위 분할을 구현했습니다.
+- 운영 흐름은 여러 심박 구간에서 256차원 임베딩을 만들고, 등록·측정 임베딩 행렬의 cosine similarity를 집계합니다.
+
+`ECG_Auth/models/plain_cnn1d_config.json`의 기본 임계값 `0.85`는 초기 휴리스틱입니다. 실제 배포 임계값으로 해석하려면 [`calibrate_threshold.py`](ECG_Auth/scripts/calibrate_threshold.py)로 별도 측정 데이터의 FAR·FRR을 확인하고 다시 보정해야 합니다.
+
+### 최종 발표에 기록된 내부 평가
+
+최종 발표 자료는 ECG-ID Database 90명, 약 310개 기록에서 추출한 약 7,430개 심박 구간을 사용한 결과를 다음과 같이 기록합니다.
 
 | 모델 | Classification | 1-Beat ID | 2-Beat ID | 3-Beat ID | AUC | EER |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -78,74 +72,65 @@ ECG 신호의 품질을 확인하고 R-peak를 기준으로 심박을 분할한 
 | BiLSTM | 0.8015 | 0.8087 | 0.8551 | 0.8730 | 0.9849 | 0.0513 |
 | CNN-BiLSTM | 0.8135 | 0.8187 | 0.8666 | 0.8861 | 0.9889 | 0.0451 |
 
-Plain CNN1D는 가장 높은 AUC, 가장 낮은 EER, 가장 높은 1-Beat 식별 정확도를 보였고 구조가 단순해 실시간 인증 파이프라인에 적용하기 적합했습니다.
+Plain CNN1D는 발표 결과에서 가장 높은 AUC와 가장 낮은 EER을 기록해 Web 인증 흐름의 임베딩 모델로 선정됐습니다. 저장소에는 위 수치의 원본 결과 CSV, 학습 로그와 모델 가중치가 없어 현재 공개 파일만으로 수치를 독립 재현할 수는 없습니다.
 
-> 위 결과는 ECG-ID Database를 사용한 프로젝트 내부 평가 결과입니다. 범용 생체인식 성능이나 의료적 유효성을 의미하지 않습니다.
+이 평가는 동일한 등록 인물의 다른 기록을 나누어 비교하는 closed-set, record 단위 조건입니다. 미등록 사용자 판별, 다른 장치·시점·활동 상태와 일반 사용자 집단의 성능을 입증하지 않습니다.
 
-## 담당 범위
+### Web 표시와 기록
 
-프로젝트의 소프트웨어 설계와 구현 전반을 담당했습니다.
+- Watch 자동 전송과 ECG JSON 수동 업로드
+- 등록 파형과 현재 파형 비교, cosine similarity와 인증 결과 표시
+- 사용자별 템플릿 및 인증 기록 저장
+- 신호 품질, 심박수, RR 안정성과 HRV 보조 지표 표시
+- 브라우저에서 인증 결과 PDF 생성
 
-- ECG-ID 데이터 로드, 필터링 및 정규화
-- R-peak 검출과 beat segmentation
-- 학습 데이터셋 구성 및 record-aware split
-- ResNet1D, Plain CNN1D, BiLSTM, CNN-BiLSTM 비교 실험
-- ECG 임베딩 추출 및 cosine similarity 인증 로직
-- 인증 threshold 보정과 신호 품질 정책
-- Samsung Health Sensor SDK 기반 Galaxy Watch 앱
-- Flask API, SQLite, 인증 기록 및 PDF 리포트
-- 웹 대시보드와 전체 시스템 연동
+## 내가 담당한 역할
 
-## 기술 스택
+### 임종서 · ENG2
 
-| 영역 | 기술 |
-| --- | --- |
-| AI·신호 처리 | Python, TensorFlow, PyTorch, NumPy, SciPy, WFDB, NeuroKit2 |
-| Backend | Flask, SQLite, Werkzeug |
-| Web | HTML, CSS, JavaScript, Plotly.js, jsPDF |
-| Wearable | Java, Wear OS, Samsung Health Sensor SDK |
-| 개발 환경 | Android Studio, Google Colab, Git, GitHub |
+최종 발표 자료의 ENG2 역할 기록과 현재 공개 저장소의 코드·Git 이력을 기준으로 다음 구현 범위를 정리했습니다.
 
-## 프로젝트 구조
+- ECG-ID 로드, 필터링, R-peak 검출과 심박 분할 파이프라인 구성
+- ResNet1D, Plain CNN1D, BiLSTM과 CNN-BiLSTM 학습·평가 코드 구성
+- 256차원 임베딩 추출, cosine similarity 비교와 임계값 보정 도구 구현
+- Samsung Health Sensor SDK 기반 Galaxy Watch ECG 수집·전송 앱 구성
+- Flask API, SQLite, 신호 품질·HRV 분석과 인증 기록 처리 구현
+- Web 대시보드와 전체 수집·등록·인증 흐름 연결
 
-```text
-26_Capstone/
-├── src/                    # ECG 전처리·학습·평가 파이프라인
-├── ECGMonitor/             # Galaxy Watch ECG 측정 앱
-├── ECG_Auth/
-│   ├── app.py              # Flask 웹 서버
-│   ├── services/           # DB·추론·신호 품질·PDF 서비스
-│   ├── scripts/            # 임계값 보정 및 실행 점검
-│   ├── models/             # 공개 가능한 모델 설정
-│   ├── templates/          # 웹 대시보드 HTML
-│   └── static/             # CSS·JavaScript·글꼴
-├── docs/                   # 아키텍처 및 시연 이미지
-├── requirements.txt
-└── README.md
-```
+최종 발표와 설계 산출물은 5인 팀의 공동 결과입니다. 위 목록은 팀 전체 결과를 개인 성과로 간주하지 않고, 현재 공개 저장소에서 확인되는 ENG2의 구현 범위를 구분한 것입니다.
 
-## 실행 방법
+## 실행·재현 방법
 
-### 1. AI 파이프라인 환경 구성
+### 사전 조건
+
+- Python 환경
+- Android Studio, Android SDK 36과 Wear OS 지원 Galaxy Watch
+- Samsung Health Sensor SDK의 AAR 파일
+- PhysioNet에서 별도로 받은 ECG-ID Database v1.0.0
+- Web 인증을 실행할 경우 학습·내보내기를 마친 embedding 모델
+
+저장소는 Python 버전을 고정하지 않으며 Samsung SDK, ECG-ID 원본과 모델 가중치를 포함하지 않습니다.
+
+### 1. Python 패키지 설치
+
+가상환경을 활성화한 뒤 학습 파이프라인과 Web 서버 의존성을 설치합니다.
 
 ```bash
-python -m venv .venv
-
-# Windows PowerShell
-.\.venv\Scripts\Activate.ps1
-
 pip install -r requirements.txt
-```
-
-ECG-ID 원본은 저장소의 `data/`가 아닌 별도 로컬 경로에 내려받고 `src/config.py`에서 경로를 설정합니다.
-
-### 2. Flask 인증 서버 실행
-
-```bash
 pip install -r ECG_Auth/requirements.txt
 ```
 
-Secret Key를 환경변수로 설정한 뒤 서버를 실행합니다.
+### 2. 학습 데이터 경로 설정
+
+ECG-ID Database를 공식 배포처에서 내려받아 로컬에서 압축을 풉니다. [`src/config.py`](src/config.py)의 `PROJECT_ROOT`, `EXTRACT_DIR`, `DATASET_DIR`와 출력 경로는 현재 Google Colab 기준이므로 실행 환경에 맞게 수정해야 합니다.
+
+학습·평가 진입점은 [`run_full_experiment`](src/pipeline.py)이며 `resnet1d`, `plain_cnn1d`, `bilstm`, `cnn_bilstm` 중 하나를 선택할 수 있습니다. 데이터 크기와 TensorFlow 환경에 따라 학습 시간이 달라집니다.
+
+### 3. Flask 인증 서버 실행
+
+Web 인증은 `ECG_Auth/models/plain_cnn1d_embedding.keras`를 요구합니다. 공개 저장소에는 이 파일과 이를 자동으로 내보내는 명령이 포함되어 있지 않으므로, 학습한 모델의 `embedding_l2norm` 출력을 별도 Keras 모델로 저장한 뒤 배치해야 합니다.
+
+Secret Key를 환경변수로 설정하고 서버를 실행합니다.
 
 ```powershell
 $env:ECG_AUTH_SECRET_KEY="replace-with-a-random-secret"
@@ -157,32 +142,39 @@ export ECG_AUTH_SECRET_KEY="replace-with-a-random-secret"
 python ECG_Auth/app.py
 ```
 
-학습된 embedding 모델은 공개 저장소에 포함하지 않습니다. 실행 전 모델 파일을 `ECG_Auth/models/plain_cnn1d_embedding.keras`에 배치해야 합니다.
+브라우저에서 `http://127.0.0.1:5000`으로 접속합니다. 임계값과 품질 정책은 [`plain_cnn1d_config.json`](ECG_Auth/models/plain_cnn1d_config.json), 정책 설명은 [`auth_policy.md`](ECG_Auth/docs/auth_policy.md)에서 확인할 수 있습니다.
 
-### 3. Galaxy Watch 앱 실행
+### 4. Galaxy Watch 앱 실행
 
-1. [Samsung Health Sensor SDK](https://developer.samsung.com/health/sensor/guide/introduction.html)를 내려받습니다.
-2. SDK의 AAR 파일을 `ECGMonitor/app/libs/`에 배치합니다.
+1. [Samsung Health Sensor SDK](https://developer.samsung.com/health/sensor/guide/introduction.html)를 이용 조건에 따라 내려받습니다.
+2. SDK의 AAR 파일을 `ECGMonitor/app/libs/`에 둡니다.
 3. `MainActivity.java`의 `YOUR_SERVER_IP`를 Flask 서버 주소로 변경합니다.
-4. Android Studio에서 프로젝트를 열고 Galaxy Watch 실기기에서 실행합니다.
+4. Android Studio에서 `ECGMonitor`를 열고 지원되는 Galaxy Watch 실기기에서 실행합니다.
 
-Samsung Health Sensor SDK의 ECG 측정은 지원되는 Galaxy Watch 실기기와 Health Platform 환경이 필요합니다.
+ECG 측정은 Samsung Health Platform과 ECG를 지원하는 실기기가 필요합니다. 정적 검사나 에뮬레이터만으로 측정 성공을 확인할 수 없습니다.
 
-## 공개 저장소 정책
+## 제한 사항과 출처
 
-다음 항목은 개인정보 보호, 라이선스 및 저장소 용량을 고려해 제외했습니다.
+### 재현 및 해석의 제한
 
-- ECG 원본 데이터와 개인 측정 데이터
-- 이름·생년월일 등 개인식별정보
-- SQLite DB와 인증 기록
-- `.env` 및 Secret Key
-- 학습된 모델 가중치
-- 빌드 결과물, 가상환경 및 로컬 설정
+- 발표 성능표의 원본 결과 파일, 실행 로그와 모델 가중치가 공개되어 있지 않아 수치를 독립적으로 재현할 수 없습니다.
+- record 단위 분할은 동일 기록의 심박이 여러 분할에 섞이는 것을 막지만, 동일 인물의 서로 다른 기록은 학습과 테스트에 포함될 수 있습니다.
+- 기본 인증 임계값 `0.85`는 초기 휴리스틱이며 사용자 집단, 장치와 측정 환경별 보정을 마친 값이 아닙니다.
+- 공개 코드에는 자동화된 테스트와 실제 Galaxy Watch 재검증 결과가 포함되어 있지 않습니다.
+- Web 서버는 개발용 Flask 실행 방식이며 전송 구간 암호화, 운영 배포, 접근 제어와 보안 감사를 제공하지 않습니다.
+- 저장된 ECG, 사용자 정보, 임베딩과 인증 기록은 민감한 생체정보로 취급해야 합니다.
+- 이 저장소에는 자체 `LICENSE` 파일이 없어 프로젝트 코드의 재사용·배포 조건이 별도로 선언되어 있지 않습니다.
 
-## 참고 자료
+### 데이터와 SDK 이용 조건
 
-- [PhysioNet ECG-ID Database v1.0.0](https://physionet.org/content/ecgiddb/1.0.0/)
-- [Samsung Health Sensor SDK](https://developer.samsung.com/health/sensor/guide/introduction.html)
-- [Samsung ECG Monitor Sample](https://developer.samsung.com/health/sensor/sample/ecg-monitor.html)
-- [인증 정책](ECG_Auth/docs/auth_policy.md)
-- [카페24 심플해 글꼴 라이선스](ECG_Auth/FONT_LICENSE.md)
+- ECG 원본, 개인 측정값, 등록 템플릿, SQLite DB와 인증 로그를 저장소에 포함하지 않습니다.
+- [ECG-ID Database v1.0.0](https://physionet.org/content/ecgiddb/1.0.0/)은 PhysioNet의 데이터 이용 조건과 인용 지침을 따라 별도로 받아야 합니다.
+- Samsung Health Sensor SDK와 AAR 파일은 [Samsung Developer 안내](https://developer.samsung.com/health/sensor/guide/introduction.html)와 해당 이용 조건을 따라야 하며 이 저장소에서 재배포하지 않습니다.
+- Watch 앱은 Samsung의 ECG Monitor Sample 구조를 바탕으로 확장했으며 소스 머리말의 Apache License 2.0 고지를 유지합니다.
+- Web 화면에 포함된 카페24 심플해 글꼴의 고지는 [`FONT_LICENSE.md`](ECG_Auth/FONT_LICENSE.md)에서 확인할 수 있습니다.
+
+### 프로젝트 및 외부 자료
+
+- ECG-ID Database: [PhysioNet ECG-ID Database v1.0.0](https://physionet.org/content/ecgiddb/1.0.0/)
+- Samsung Health Sensor SDK: [공식 개요](https://developer.samsung.com/health/sensor/guide/introduction.html)
+- Samsung ECG Monitor Sample: [공식 샘플](https://developer.samsung.com/health/sensor/sample/ecg-monitor.html)
