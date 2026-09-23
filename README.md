@@ -34,14 +34,47 @@ ECG 유사도는 이 프로젝트가 정의한 데이터와 조건에서 계산�
 
 Wear OS 앱이 Samsung Health Sensor SDK로 ECG를 수집해 Flask API에 전달합니다. Backend는 신호 품질을 확인한 뒤 R-peak 중심 구간별 임베딩을 생성하고, 등록 템플릿과의 유사도를 계산합니다. 사용자와 인증 기록은 SQLite에 저장하며 Web Client는 파형, 품질 지표와 결과를 표시합니다.
 
-| 구성 요소 | 실제 역할 | 코드 근거 |
-| --- | --- | --- |
-| Wear OS 앱 | 30초 ECG 측정, 유효 샘플 선별, JSON 저장과 서버 전송 | [`ECGMonitor/`](ECGMonitor/), [`MainActivity.java`](ECGMonitor/app/src/main/java/com/samsung/android/ecgmonitor/MainActivity.java) |
-| 학습·평가 파이프라인 | 전처리, record 단위 분할, 네 가지 모델 학습과 식별·검증 평가 | [`src/`](src/), [`pipeline.py`](src/pipeline.py) |
-| Flask API | 사용자 설정, ECG 등록·인증, 최근 결과와 인증 기록 API 제공 | [`ECG_Auth/app.py`](ECG_Auth/app.py) |
-| 추론 서비스 | R-peak 중심 분할, 임베딩 추출, 다중 심박 유사도 계산과 판정 | [`inference_service.py`](ECG_Auth/services/inference_service.py) |
-| SQLite | 사용자, 템플릿 경로와 인증 기록 저장 | [`db_service.py`](ECG_Auth/services/db_service.py) |
-| Web Client | ECG 파형, 품질·HRV 지표, 인증 결과와 PDF 리포트 표시 | [`templates/`](ECG_Auth/templates/), [`static/`](ECG_Auth/static/) |
+<table align="center">
+  <thead>
+    <tr>
+      <th align="center">구성 요소</th>
+      <th align="center">실제 역할</th>
+      <th align="center">코드 근거</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center">Wear OS 앱</td>
+      <td align="center">30초 ECG 측정, 유효 샘플 선별, JSON 저장과 서버 전송</td>
+      <td align="center"><a href="ECGMonitor/">ECGMonitor/</a>, <a href="ECGMonitor/app/src/main/java/com/samsung/android/ecgmonitor/MainActivity.java">MainActivity.java</a></td>
+    </tr>
+    <tr>
+      <td align="center">학습·평가 파이프라인</td>
+      <td align="center">전처리, record 단위 분할, 네 가지 모델 학습과 식별·검증 평가</td>
+      <td align="center"><a href="src/">src/</a>, <a href="src/pipeline.py">pipeline.py</a></td>
+    </tr>
+    <tr>
+      <td align="center">Flask API</td>
+      <td align="center">사용자 설정, ECG 등록·인증, 최근 결과와 인증 기록 API 제공</td>
+      <td align="center"><a href="ECG_Auth/app.py">ECG_Auth/app.py</a></td>
+    </tr>
+    <tr>
+      <td align="center">추론 서비스</td>
+      <td align="center">R-peak 중심 분할, 임베딩 추출, 다중 심박 유사도 계산과 판정</td>
+      <td align="center"><a href="ECG_Auth/services/inference_service.py">inference_service.py</a></td>
+    </tr>
+    <tr>
+      <td align="center">SQLite</td>
+      <td align="center">사용자, 템플릿 경로와 인증 기록 저장</td>
+      <td align="center"><a href="ECG_Auth/services/db_service.py">db_service.py</a></td>
+    </tr>
+    <tr>
+      <td align="center">Web Client</td>
+      <td align="center">ECG 파형, 품질·HRV 지표, 인증 결과와 PDF 리포트 표시</td>
+      <td align="center"><a href="ECG_Auth/templates/">templates/</a>, <a href="ECG_Auth/static/">static/</a></td>
+    </tr>
+  </tbody>
+</table>
 
 ## 핵심 기능과 확인 가능한 결과
 
@@ -65,12 +98,57 @@ Wear OS 앱이 Samsung Health Sensor SDK로 ECG를 수집해 Flask API에 전달
 
 최종 발표 자료는 ECG-ID Database 90명, 약 310개 기록에서 추출한 약 7,430개 심박 구간을 사용한 결과를 다음과 같이 기록합니다.
 
-| 모델 | Classification | 1-Beat ID | 2-Beat ID | 3-Beat ID | AUC | EER |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| ResNet1D | **0.8240** | 0.8216 | **0.8776** | **0.9014** | 0.9918 | 0.0426 |
-| **Plain CNN1D** | 0.8164 | **0.8427** | **0.8776** | 0.8951 | **0.9928** | **0.0365** |
-| BiLSTM | 0.8015 | 0.8087 | 0.8551 | 0.8730 | 0.9849 | 0.0513 |
-| CNN-BiLSTM | 0.8135 | 0.8187 | 0.8666 | 0.8861 | 0.9889 | 0.0451 |
+<table align="center">
+  <thead>
+    <tr>
+      <th align="center">모델</th>
+      <th align="center">Classification</th>
+      <th align="center">1-Beat ID</th>
+      <th align="center">2-Beat ID</th>
+      <th align="center">3-Beat ID</th>
+      <th align="center">AUC</th>
+      <th align="center">EER</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center">ResNet1D</td>
+      <td align="center"><strong>0.8240</strong></td>
+      <td align="center">0.8216</td>
+      <td align="center"><strong>0.8776</strong></td>
+      <td align="center"><strong>0.9014</strong></td>
+      <td align="center">0.9918</td>
+      <td align="center">0.0426</td>
+    </tr>
+    <tr>
+      <td align="center"><strong>Plain CNN1D</strong></td>
+      <td align="center">0.8164</td>
+      <td align="center"><strong>0.8427</strong></td>
+      <td align="center"><strong>0.8776</strong></td>
+      <td align="center">0.8951</td>
+      <td align="center"><strong>0.9928</strong></td>
+      <td align="center"><strong>0.0365</strong></td>
+    </tr>
+    <tr>
+      <td align="center">BiLSTM</td>
+      <td align="center">0.8015</td>
+      <td align="center">0.8087</td>
+      <td align="center">0.8551</td>
+      <td align="center">0.8730</td>
+      <td align="center">0.9849</td>
+      <td align="center">0.0513</td>
+    </tr>
+    <tr>
+      <td align="center">CNN-BiLSTM</td>
+      <td align="center">0.8135</td>
+      <td align="center">0.8187</td>
+      <td align="center">0.8666</td>
+      <td align="center">0.8861</td>
+      <td align="center">0.9889</td>
+      <td align="center">0.0451</td>
+    </tr>
+  </tbody>
+</table>
 
 Plain CNN1D는 발표 결과에서 가장 높은 AUC와 가장 낮은 EER을 기록해 Web 인증 흐름의 임베딩 모델로 선정됐습니다. 저장소에는 위 수치의 원본 결과 CSV, 학습 로그와 모델 가중치가 없어 현재 공개 파일만으로 수치를 독립 재현할 수는 없습니다.
 
@@ -83,6 +161,30 @@ Plain CNN1D는 발표 결과에서 가장 높은 AUC와 가장 낮은 EER을 기
 - 사용자별 템플릿 및 인증 기록 저장
 - 신호 품질, 심박수, RR 안정성과 HRV 보조 지표 표시
 - 브라우저에서 인증 결과 PDF 생성
+
+### 실제 구현 화면
+
+아래 화면은 비식별 테스트 데이터로 확인한 Web 대시보드와 Wear OS 측정 흐름입니다.
+
+<table align="center">
+  <thead>
+    <tr>
+      <th align="center" width="70%">웹 대시보드</th>
+      <th align="center" width="30%">웨어러블 측정 화면</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center" valign="top">
+        <img src="docs/images/web-dashboard.png" alt="비식별 테스트 데이터로 표시한 ECG 웹 인증 대시보드" width="100%">
+      </td>
+      <td align="center" valign="top">
+        <img src="docs/images/wearable-start.png" alt="웨어러블 ECG 수집 시작 화면" width="92%"><br><br>
+        <img src="docs/images/wearable-measuring.png" alt="웨어러블 ECG 수집 중 화면" width="92%">
+      </td>
+    </tr>
+  </tbody>
+</table>
 
 ## 내가 담당한 역할
 
