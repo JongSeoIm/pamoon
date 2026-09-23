@@ -37,41 +37,41 @@ Wear OS 앱이 Samsung Health Sensor SDK로 ECG를 수집해 Flask API에 전달
 <table align="center">
   <thead>
     <tr>
-      <th align="center">구성 요소</th>
-      <th align="center">실제 역할</th>
-      <th align="center">코드 근거</th>
+      <th>구성 요소</th>
+      <th>실제 역할</th>
+      <th>코드 근거</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td align="center">Wear OS 앱</td>
-      <td align="center">30초 ECG 측정, 유효 샘플 선별, JSON 저장과 서버 전송</td>
-      <td align="center"><a href="ECGMonitor/">ECGMonitor/</a>, <a href="ECGMonitor/app/src/main/java/com/samsung/android/ecgmonitor/MainActivity.java">MainActivity.java</a></td>
+      <td>Wear OS 앱</td>
+      <td>30초 ECG 측정, 유효 샘플 선별, JSON 저장과 서버 전송</td>
+      <td><a href="ECGMonitor/">ECGMonitor/</a>, <a href="ECGMonitor/app/src/main/java/com/samsung/android/ecgmonitor/MainActivity.java">MainActivity.java</a></td>
     </tr>
     <tr>
-      <td align="center">학습·평가 파이프라인</td>
-      <td align="center">전처리, record 단위 분할, 네 가지 모델 학습과 식별·검증 평가</td>
-      <td align="center"><a href="src/">src/</a>, <a href="src/pipeline.py">pipeline.py</a></td>
+      <td>학습·평가</td>
+      <td>전처리, record 단위 분할, 네 가지 모델 학습과 및 평가</td>
+      <td><a href="src/">src/</a>, <a href="src/pipeline.py">pipeline.py</a></td>
     </tr>
     <tr>
-      <td align="center">Flask API</td>
-      <td align="center">사용자 설정, ECG 등록·인증, 최근 결과와 인증 기록 API 제공</td>
-      <td align="center"><a href="ECG_Auth/app.py">ECG_Auth/app.py</a></td>
+      <td>Flask API</td>
+      <td>사용자 설정, ECG 등록·인증, 최근 결과와 인증 기록 API 제공</td>
+      <td><a href="ECG_Auth/app.py">ECG_Auth/app.py</a></td>
     </tr>
     <tr>
-      <td align="center">추론 서비스</td>
-      <td align="center">R-peak 중심 분할, 임베딩 추출, 다중 심박 유사도 계산과 판정</td>
-      <td align="center"><a href="ECG_Auth/services/inference_service.py">inference_service.py</a></td>
+      <td>추론 서비스</td>
+      <td>R-peak 중심 분할, 임베딩 추출, 심박 유사도 계산과 판정</td>
+      <td><a href="ECG_Auth/services/inference_service.py">inference_service.py</a></td>
     </tr>
     <tr>
-      <td align="center">SQLite</td>
-      <td align="center">사용자, 템플릿 경로와 인증 기록 저장</td>
-      <td align="center"><a href="ECG_Auth/services/db_service.py">db_service.py</a></td>
+      <td>SQLite</td>
+      <td>사용자, 템플릿 경로와 인증 기록 저장</td>
+      <td><a href="ECG_Auth/services/db_service.py">db_service.py</a></td>
     </tr>
     <tr>
-      <td align="center">Web Client</td>
-      <td align="center">ECG 파형, 품질·HRV 지표, 인증 결과와 PDF 리포트 표시</td>
-      <td align="center"><a href="ECG_Auth/templates/">templates/</a>, <a href="ECG_Auth/static/">static/</a></td>
+      <td>Web Client</td>
+      <td>ECG 파형, 품질·HRV 지표, 인증 결과와 PDF 리포트 표시</td>
+      <td><a href="ECG_Auth/templates/">templates/</a>, <a href="ECG_Auth/static/">static/</a></td>
     </tr>
   </tbody>
 </table>
@@ -176,11 +176,11 @@ Plain CNN1D는 발표 결과에서 가장 높은 AUC와 가장 낮은 EER을 기
   <tbody>
     <tr>
       <td align="center" valign="top">
-        <img src="docs/images/web-dashboard.png" alt="비식별 테스트 데이터로 표시한 ECG 웹 인증 대시보드" width="100%">
+        <img src="docs/images/web-dashboard.png" alt="비식별 테스트 데이터로 표시한 ECG 웹 인증 대시보드" width="88%">
       </td>
       <td align="center" valign="top">
-        <img src="docs/images/wearable-start.png" alt="웨어러블 ECG 수집 시작 화면" width="92%"><br><br>
-        <img src="docs/images/wearable-measuring.png" alt="웨어러블 ECG 수집 중 화면" width="92%">
+        <img src="docs/images/wearable-start.png" alt="웨어러블 ECG 수집 시작 화면" width="78%"><br><br>
+        <img src="docs/images/wearable-measuring.png" alt="웨어러블 ECG 수집 중 화면" width="78%">
       </td>
     </tr>
   </tbody>
