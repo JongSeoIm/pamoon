@@ -1,4 +1,4 @@
-# ECG 기반 심장 지문 생성 및 개인 식별
+# PaMoon
 
 > Galaxy Watch에서 수집한 ECG를 딥러닝 임베딩으로 변환하고 등록 신호와 비교하는 Wear OS·Web·AI 통합 인증 프로토타입
 
@@ -94,9 +94,9 @@ Wear OS 앱이 Samsung Health Sensor SDK로 ECG를 수집해 Flask API에 전달
 
 `ECG_Auth/models/plain_cnn1d_config.json`의 기본 임계값 `0.85`는 초기 휴리스틱입니다. 실제 배포 임계값으로 해석하려면 [`calibrate_threshold.py`](ECG_Auth/scripts/calibrate_threshold.py)로 별도 측정 데이터의 FAR·FRR을 확인하고 다시 보정해야 합니다.
 
-### 최종 발표에 기록된 내부 평가
+### 학회 발표와 내부 평가
 
-최종 발표 자료는 ECG-ID Database 90명, 약 310개 기록에서 추출한 약 7,430개 심박 구간을 사용한 결과를 다음과 같이 기록합니다.
+학회 발표 논문과 최종 발표 자료는 ECG-ID Database 90명, 약 310개 기록에서 추출한 약 7,430개 심박 구간을 사용한 결과를 다음과 같이 기록합니다.
 
 <table align="center">
   <thead>
@@ -134,7 +134,7 @@ Wear OS 앱이 Samsung Health Sensor SDK로 ECG를 수집해 Flask API에 전달
       <td align="center">0.8015</td>
       <td align="center">0.8087</td>
       <td align="center">0.8551</td>
-      <td align="center">0.8730</td>
+      <td align="center">0.8793</td>
       <td align="center">0.9849</td>
       <td align="center">0.0513</td>
     </tr>
@@ -150,9 +150,30 @@ Wear OS 앱이 Samsung Health Sensor SDK로 ECG를 수집해 Flask API에 전달
   </tbody>
 </table>
 
+- 학회 발표: 「ECG 심박 기반 개인 식별을 위한 딥러닝 모델 비교 연구」, 임종서(제1저자)·한주혁(교신저자), 대한전자공학회 2026 하계종합학술대회(2026.06, 포스터)
+
 Plain CNN1D는 발표 결과에서 가장 높은 AUC와 가장 낮은 EER을 기록해 Web 인증 흐름의 임베딩 모델로 선정됐습니다. 저장소에는 위 수치의 원본 결과 CSV, 학습 로그와 모델 가중치가 없어 현재 공개 파일만으로 수치를 독립 재현할 수는 없습니다.
 
 이 평가는 동일한 등록 인물의 다른 기록을 나누어 비교하는 closed-set, record 단위 조건입니다. 미등록 사용자 판별, 다른 장치·시점·활동 상태와 일반 사용자 집단의 성능을 입증하지 않습니다.
+
+### Galaxy Watch 실측
+
+2026년 6월 Galaxy Watch 6로 17명이 각자 30초 ECG를 두 번 측정해 첫 측정은 등록에, 두 번째 측정은 인증에 사용했습니다. 최종 발표 자료에 기록된 결과는 다음과 같습니다.
+
+<table align="center">
+  <thead>
+    <tr><th align="center">인증 측정의 신호 품질</th><th align="center">인원</th><th align="center">성공</th><th align="center">실패</th></tr>
+  </thead>
+  <tbody>
+    <tr><td align="center">높음</td><td align="center">7</td><td align="center">7</td><td align="center">0</td></tr>
+    <tr><td align="center">중간</td><td align="center">6</td><td align="center">5</td><td align="center">1</td></tr>
+    <tr><td align="center">낮음</td><td align="center">2</td><td align="center">1</td><td align="center">1</td></tr>
+    <tr><td align="center">확인 필요</td><td align="center">2</td><td align="center">0</td><td align="center">2</td></tr>
+    <tr><td align="center"><strong>전체</strong></td><td align="center"><strong>17</strong></td><td align="center"><strong>13 (76.5%)</strong></td><td align="center"><strong>4</strong></td></tr>
+  </tbody>
+</table>
+
+측정 데이터는 생체정보이므로 공개하지 않습니다. 17명을 한 번 측정한 내부 결과이며, 일반 사용자 집단이나 다른 장치·측정 환경의 성능으로 해석할 수 없습니다.
 
 ### Web 표시와 기록
 
@@ -190,7 +211,7 @@ Plain CNN1D는 발표 결과에서 가장 높은 AUC와 가장 낮은 EER을 기
 
 ### 임종서 · ENG2
 
-최종 발표 자료의 ENG2 역할 기록과 현재 공개 저장소의 코드·Git 이력을 기준으로 다음 구현 범위를 정리했습니다.
+최종 발표 자료의 ENG2 역할 기록, ENG2 작성 설계 문서와 현재 공개 저장소의 코드·Git 이력을 기준으로 다음 범위를 정리했습니다.
 
 - ECG-ID 로드, 필터링, R-peak 검출과 심박 분할 파이프라인 구성
 - ResNet1D, Plain CNN1D, BiLSTM과 CNN-BiLSTM 학습·평가 코드 구성
@@ -198,6 +219,7 @@ Plain CNN1D는 발표 결과에서 가장 높은 AUC와 가장 낮은 EER을 기
 - Samsung Health Sensor SDK 기반 Galaxy Watch ECG 수집·전송 앱 구성
 - Flask API, SQLite, 신호 품질·HRV 분석과 인증 기록 처리 구현
 - Web 대시보드와 전체 수집·등록·인증 흐름 연결
+- 기본설계서, 상세설계서, 사용자 매뉴얼과 소스코드 분석표 작성
 
 최종 발표와 설계 산출물은 5인 팀의 공동 결과입니다. 위 목록은 팀 전체 결과를 개인 성과로 간주하지 않고, 현재 공개 저장소에서 확인되는 ENG2의 구현 범위를 구분한 것입니다.
 
@@ -262,7 +284,7 @@ ECG 측정은 Samsung Health Platform과 ECG를 지원하는 실기기가 필요
 - 발표 성능표의 원본 결과 파일, 실행 로그와 모델 가중치가 공개되어 있지 않아 수치를 독립적으로 재현할 수 없습니다.
 - record 단위 분할은 동일 기록의 심박이 여러 분할에 섞이는 것을 막지만, 동일 인물의 서로 다른 기록은 학습과 테스트에 포함될 수 있습니다.
 - 기본 인증 임계값 `0.85`는 초기 휴리스틱이며 사용자 집단, 장치와 측정 환경별 보정을 마친 값이 아닙니다.
-- 공개 코드에는 자동화된 테스트와 실제 Galaxy Watch 재검증 결과가 포함되어 있지 않습니다.
+- 공개 코드에는 자동화된 테스트가 없으며, Galaxy Watch 실측 원본 데이터와 인증 결과 기록은 공개하지 않습니다.
 - Web 서버는 개발용 Flask 실행 방식이며 전송 구간 암호화, 운영 배포, 접근 제어와 보안 감사를 제공하지 않습니다.
 - 저장된 ECG, 사용자 정보, 임베딩과 인증 기록은 민감한 생체정보로 취급해야 합니다.
 - 이 저장소에는 자체 `LICENSE` 파일이 없어 프로젝트 코드의 재사용·배포 조건이 별도로 선언되어 있지 않습니다.
