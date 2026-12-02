@@ -40,7 +40,7 @@ medical or biometric standard.
 To calibrate it from local data, run:
 
 ```bat
-cd /d ECG_Auth
+cd ECG_Auth
 python scripts\calibrate_threshold.py --write-config
 ```
 
