@@ -303,3 +303,7 @@ ECG 측정은 Samsung Health Platform과 ECG를 지원하는 실기기가 필요
 - ECG-ID Database: [PhysioNet ECG-ID Database v1.0.0](https://physionet.org/content/ecgiddb/1.0.0/)
 - Samsung Health Sensor SDK: [공식 개요](https://developer.samsung.com/health/sensor/guide/introduction.html)
 - Samsung ECG Monitor Sample: [공식 샘플](https://developer.samsung.com/health/sensor/sample/ecg-monitor.html)
+
+---
+
+© 2026 PaMoon 프로젝트 참여자. All rights reserved. 자세한 내용은 [LICENSE](LICENSE)를 참고하세요.
