@@ -14,7 +14,7 @@
 > 이 저장소는 5인 팀 설계 프로젝트를 포트폴리오 목적으로 재구성한 버전입니다.<br>
 > 생체인식 연구용 프로토타입이며 의료 진단, 치료, 건강 상태 판정 또는 상용 인증을 목적으로 하지 않습니다.
 
-- 진행 기간: 2026.03–2026.06
+- 진행 기간: 2026.03 – 2026.06
 - 참여 인원: 5명
 
 ## 문제와 목적
@@ -37,30 +37,30 @@ Wear OS 앱이 Samsung Health Sensor SDK로 ECG를 수집해 Flask API에 전달
 <table align="center">
   <thead>
     <tr>
-      <th>구성 요소</th>
-      <th>실제 역할</th>
-      <th>코드 근거</th>
+      <th width="200">구성 요소</th>
+      <th width="600">실제 역할</th>
+      <th width="400">코드 근거</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td>Wear OS 앱</td>
-      <td>30초 ECG 측정, 유효 샘플 선별, JSON 저장과 서버 전송</td>
+      <td>ECG 측정, 유효 샘플 선별, JSON 저장과 서버 전송</td>
       <td><a href="ECGMonitor/">ECGMonitor/</a>, <a href="ECGMonitor/app/src/main/java/com/samsung/android/ecgmonitor/MainActivity.java">MainActivity.java</a></td>
     </tr>
     <tr>
       <td>학습·평가</td>
-      <td>전처리, record 단위 분할, 네 가지 모델 학습과 및 평가</td>
+      <td>전처리, record 단위 분할, 네 가지 모델 학습과 평가</td>
       <td><a href="src/">src/</a>, <a href="src/pipeline.py">pipeline.py</a></td>
     </tr>
     <tr>
       <td>Flask API</td>
-      <td>사용자 설정, ECG 등록·인증, 최근 결과와 인증 기록 API 제공</td>
+      <td>사용자 설정, ECG 등록·인증, 결과와 인증 기록 제공</td>
       <td><a href="ECG_Auth/app.py">ECG_Auth/app.py</a></td>
     </tr>
     <tr>
       <td>추론 서비스</td>
-      <td>R-peak 중심 분할, 임베딩 추출, 심박 유사도 계산과 판정</td>
+      <td>R-peak 중심 분할, 임베딩 추출, 심박 유사도 판정</td>
       <td><a href="ECG_Auth/services/inference_service.py">inference_service.py</a></td>
     </tr>
     <tr>
@@ -70,7 +70,7 @@ Wear OS 앱이 Samsung Health Sensor SDK로 ECG를 수집해 Flask API에 전달
     </tr>
     <tr>
       <td>Web Client</td>
-      <td>ECG 파형, 품질·HRV 지표, 인증 결과와 PDF 리포트 표시</td>
+      <td>ECG 파형, 품질·HRV 지표, 인증 결과와 리포트 표시</td>
       <td><a href="ECG_Auth/templates/">templates/</a>, <a href="ECG_Auth/static/">static/</a></td>
     </tr>
   </tbody>
@@ -101,13 +101,13 @@ Wear OS 앱이 Samsung Health Sensor SDK로 ECG를 수집해 Flask API에 전달
 <table align="center">
   <thead>
     <tr>
-      <th align="center">모델</th>
-      <th align="center">Classification</th>
-      <th align="center">1-Beat ID</th>
-      <th align="center">2-Beat ID</th>
-      <th align="center">3-Beat ID</th>
-      <th align="center">AUC</th>
-      <th align="center">EER</th>
+      <th align="center" width="200">모델</th>
+      <th align="center" width="170">Classification</th>
+      <th align="center" width="170">1-Beat ID</th>
+      <th align="center" width="170">2-Beat ID</th>
+      <th align="center" width="170">3-Beat ID</th>
+      <th align="center" width="160">AUC</th>
+      <th align="center" width="160">EER</th>
     </tr>
   </thead>
   <tbody>
@@ -162,7 +162,7 @@ Plain CNN1D는 발표 결과에서 가장 높은 AUC와 가장 낮은 EER을 기
 
 <table align="center">
   <thead>
-    <tr><th align="center">인증 측정의 신호 품질</th><th align="center">인원</th><th align="center">성공</th><th align="center">실패</th></tr>
+    <tr><th align="center" width="300">인증 측정의 신호 품질</th><th align="center" width="300">인원</th><th align="center" width="300">성공</th><th align="center" width="300">실패</th></tr>
   </thead>
   <tbody>
     <tr><td align="center">높음</td><td align="center">7</td><td align="center">7</td><td align="center">0</td></tr>
@@ -189,29 +189,19 @@ Plain CNN1D는 발표 결과에서 가장 높은 AUC와 가장 낮은 EER을 기
 
 <table align="center">
   <thead>
-    <tr>
-      <th align="center" width="70%">웹 대시보드</th>
-      <th align="center" width="30%">웨어러블 측정 화면</th>
-    </tr>
+    <tr><th align="center" colspan="2" width="1200">웹 대시보드</th></tr>
   </thead>
   <tbody>
+    <tr><td align="center" colspan="2"><img src="docs/images/dashboard-demo.png" alt="비식별 테스트 데이터로 표시한 ECG 웹 인증 대시보드" width="100%"></td></tr>
+    <tr><th align="center" width="600">웨어러블 · 측정 시작</th><th align="center" width="600">웨어러블 · 측정 중</th></tr>
     <tr>
-      <td align="center" valign="top">
-        <img src="docs/images/web-dashboard.png" alt="비식별 테스트 데이터로 표시한 ECG 웹 인증 대시보드" width="88%">
-      </td>
-      <td align="center" valign="top">
-        <img src="docs/images/wearable-start.png" alt="웨어러블 ECG 수집 시작 화면" width="78%"><br><br>
-        <img src="docs/images/wearable-measuring.png" alt="웨어러블 ECG 수집 중 화면" width="78%">
-      </td>
+      <td align="center"><img src="docs/images/wearable-start.png" alt="웨어러블 ECG 수집 시작 화면" width="300"></td>
+      <td align="center"><img src="docs/images/wearable-measuring.png" alt="웨어러블 ECG 수집 중 화면" width="300"></td>
     </tr>
   </tbody>
 </table>
 
-## 내가 담당한 역할
-
-### 임종서 · ENG2
-
-최종 발표 자료의 ENG2 역할 기록, ENG2 작성 설계 문서와 현재 공개 저장소의 코드·Git 이력을 기준으로 다음 범위를 정리했습니다.
+## 내가 담당한 역할 · ENG2
 
 - ECG-ID 로드, 필터링, R-peak 검출과 심박 분할 파이프라인 구성
 - ResNet1D, Plain CNN1D, BiLSTM과 CNN-BiLSTM 학습·평가 코드 구성
@@ -220,8 +210,6 @@ Plain CNN1D는 발표 결과에서 가장 높은 AUC와 가장 낮은 EER을 기
 - Flask API, SQLite, 신호 품질·HRV 분석과 인증 기록 처리 구현
 - Web 대시보드와 전체 수집·등록·인증 흐름 연결
 - 기본설계서, 상세설계서, 사용자 매뉴얼과 소스코드 분석표 작성
-
-최종 발표와 설계 산출물은 5인 팀의 공동 결과입니다. 위 목록은 팀 전체 결과를 개인 성과로 간주하지 않고, 현재 공개 저장소에서 확인되는 ENG2의 구현 범위를 구분한 것입니다.
 
 ## 실행·재현 방법
 
@@ -288,7 +276,6 @@ ECG 측정은 Samsung Health Platform과 ECG를 지원하는 실기기가 필요
 - 공개 코드에는 자동화된 테스트가 없으며, Galaxy Watch 실측 원본 데이터와 인증 결과 기록은 공개하지 않습니다.
 - Web 서버는 개발용 Flask 실행 방식이며 전송 구간 암호화, 운영 배포, 접근 제어와 보안 감사를 제공하지 않습니다.
 - 저장된 ECG, 사용자 정보, 임베딩과 인증 기록은 민감한 생체정보로 취급해야 합니다.
-- 이 저장소에는 자체 `LICENSE` 파일이 없어 프로젝트 코드의 재사용·배포 조건이 별도로 선언되어 있지 않습니다.
 
 ### 데이터와 SDK 이용 조건
 
