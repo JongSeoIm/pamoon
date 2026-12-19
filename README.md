@@ -1,6 +1,6 @@
 # PaMoon
 
-> Galaxy Watch에서 수집한 ECG를 딥러닝 임베딩으로 변환하고 등록 신호와 비교하는 Wear OS·Web·AI 통합 인증 프로토타입
+> Galaxy Watch로 측정한 ECG를 딥러닝 임베딩으로 비교하는 본인 인증 프로토타입
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
@@ -96,7 +96,7 @@ Wear OS 앱이 Samsung Health Sensor SDK로 ECG를 수집해 Flask API에 전달
 
 ### 학회 발표와 내부 평가
 
-학회 발표 논문과 최종 발표 자료는 ECG-ID Database 90명, 약 310개 기록에서 추출한 약 7,430개 심박 구간을 사용한 결과를 다음과 같이 기록합니다.
+학회 발표 논문은 ECG-ID Database 90명, 약 310개 기록에서 추출한 약 7,000개 심박 구간을 사용한 결과를 다음과 같이 기록합니다.
 
 <table align="center">
   <thead>
@@ -150,7 +150,7 @@ Wear OS 앱이 Samsung Health Sensor SDK로 ECG를 수집해 Flask API에 전달
   </tbody>
 </table>
 
-- 학회 발표: 「ECG 심박 기반 개인 식별을 위한 딥러닝 모델 비교 연구」, 임종서(제1저자)·한주혁(교신저자), 대한전자공학회 2026 하계종합학술대회(2026.06, 포스터)
+- 학회 발표: 「ECG 심박 기반 개인 식별을 위한 딥러닝 모델 비교 연구」, 임종서(제1저자)·한주혁(교신저자), 대한전자공학회 2026 하계종합학술대회(2026.06, 포스터), [논문 요약](docs/paper.md)
 
 Plain CNN1D는 발표 결과에서 가장 높은 AUC와 가장 낮은 EER을 기록해 Web 인증 흐름의 임베딩 모델로 선정됐습니다. 저장소에는 위 수치의 원본 결과 CSV, 학습 로그와 모델 가중치가 없어 현재 공개 파일만으로 수치를 독립 재현할 수는 없습니다.
 
